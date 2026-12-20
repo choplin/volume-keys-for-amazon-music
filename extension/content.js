@@ -2,12 +2,15 @@
 //   "=" volume up, "-" volume down, "m" toggle mute.
 (() => {
   const STEP = 0.05;
+  const DEFAULT_UNMUTE_VOLUME = 0.2;
+  const SLIDER_SELECTOR = 'input[data-testid="VolumeSlider_RangeInput"]';
+  const TEXT_INPUT_TYPES = ["text", "search", "email", "url", "tel", "password", "number"];
 
   const isEditable = (el) =>
     el instanceof HTMLElement &&
-    (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
-
-  const mediaElements = () => [...document.querySelectorAll("audio, video")];
+    (el.isContentEditable ||
+      ["TEXTAREA", "SELECT"].includes(el.tagName) ||
+      (el instanceof HTMLInputElement && TEXT_INPUT_TYPES.includes(el.type)));
 
   const actionFor = (event) => {
     if (event.code === "Equal" || event.key === "=" || event.key === "+") return "up";
@@ -16,19 +19,55 @@
     return null;
   };
 
-  const apply = (action, media) => {
+  const clamp = (v) => Math.min(1, Math.max(0, Math.round(v * 100) / 100));
+  const percent = (v) => `Volume ${Math.round(v * 100)}%`;
+
+  // Volume to restore on unmute. Mute is implemented as "slider to 0" so the
+  // player UI always shows the real volume.
+  let volumeBeforeMute = null;
+
+  const nextVolume = (action, current) => {
     if (action === "mute") {
-      const muted = !media.some((m) => m.muted);
-      media.forEach((m) => (m.muted = muted));
-      return muted ? "Muted" : `Volume ${Math.round(media[0].volume * 100)}%`;
+      if (current > 0) {
+        volumeBeforeMute = current;
+        return 0;
+      }
+      const restored = volumeBeforeMute ?? DEFAULT_UNMUTE_VOLUME;
+      volumeBeforeMute = null;
+      return restored;
     }
-    const delta = action === "up" ? STEP : -STEP;
-    const next = Math.min(1, Math.max(0, media[0].volume + delta));
+    volumeBeforeMute = null;
+    return clamp(current + (action === "up" ? STEP : -STEP));
+  };
+
+  const label = (action, volume) => (action === "mute" && volume === 0 ? "Muted" : percent(volume));
+
+  // Drive the player's own volume slider so its state (and UI) stays in sync.
+  // The player is a React app, so set the value through the native setter and
+  // dispatch the events React listens to.
+  const setSlider = (slider, volume) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    setter.call(slider, String(volume));
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    slider.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  const apply = (action) => {
+    const slider = document.querySelector(SLIDER_SELECTOR);
+    if (slider) {
+      const volume = nextVolume(action, Number(slider.value));
+      setSlider(slider, volume);
+      return label(action, volume);
+    }
+    // Fallback when the slider is not rendered: set the media element directly.
+    const media = [...document.querySelectorAll("audio, video")];
+    if (media.length === 0) return null;
+    const volume = nextVolume(action, media[0].muted ? 0 : media[0].volume);
     media.forEach((m) => {
-      m.volume = next;
+      m.volume = volume;
       m.muted = false;
     });
-    return `Volume ${Math.round(next * 100)}%`;
+    return label(action, volume);
   };
 
   let toast;
@@ -64,14 +103,14 @@
       if (isEditable(event.target)) return;
       const action = actionFor(event);
       if (!action) return;
-      const media = mediaElements();
-      if (media.length === 0) {
+      const result = apply(action);
+      if (result === null) {
         showToast("No player found");
         return;
       }
       event.preventDefault();
       event.stopPropagation();
-      showToast(apply(action, media));
+      showToast(result);
     },
     true,
   );

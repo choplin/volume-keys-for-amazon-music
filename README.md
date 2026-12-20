@@ -23,10 +23,12 @@ Use the app name that macOS shows for your Amazon Music window.
 Shortcuts are ignored while a text field is focused or when Command, Control,
 or Option is held. A short overlay shows the new volume.
 
-## Limitations
+## How it works
 
-- The extension changes the volume of the page's `<audio>`/`<video>` element
-  directly. The volume slider in the Amazon Music UI does not follow it.
+The extension moves the player's own volume slider, so the Amazon Music UI
+always shows the current volume. Mute sets the slider to 0 and the next `m`
+restores the previous volume. If the slider is not on the page, it falls back
+to setting the volume of the page's `<audio>`/`<video>` element directly.
 
 ## Install
 
