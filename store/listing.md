@@ -6,21 +6,22 @@ Volume Keys for Amazon Music
 
 ## Summary (132 characters max)
 
-Control Amazon Music web player volume with the keyboard: = (up), - (down), m (mute).
+Control the Amazon Music web player volume with keyboard shortcuts you can change in Chrome.
 
 ## Description
 
-Adds volume keyboard shortcuts to the Amazon Music web player
+Adds keyboard shortcuts for the volume of the Amazon Music web player
 (music.amazon.co.jp and music.amazon.com), including when it is installed as an
 app from Chrome.
 
-- = : volume up (5%)
-- - : volume down (5%)
-- m : toggle mute
+- Option+Shift+Up (Alt+Shift+Up): volume up (5%)
+- Option+Shift+Down (Alt+Shift+Down): volume down (5%)
+- Option+Shift+M (Alt+Shift+M): mute / unmute
 
-The keys match YouTube Music, so a macro pad or launcher that sends keystrokes
-can control both players the same way. Shortcuts are ignored while typing in a
-text field. A short overlay shows the new volume.
+Change the shortcuts at chrome://extensions/shortcuts. They work from any
+Chrome window, and can be set to Global to work while Chrome is in the
+background. The player's own volume slider moves with them, and a short overlay
+shows the new volume.
 
 This extension is not affiliated with or endorsed by Amazon.
 
@@ -36,9 +37,10 @@ Adds keyboard shortcuts that change the volume of the Amazon Music web player.
 
 ## Permission justification
 
-No extension permissions are requested. A content script runs only on
-music.amazon.co.jp and music.amazon.com to listen for the shortcut keys and set
-the player's volume.
+Host permissions (music.amazon.co.jp, music.amazon.com): the content script on
+these sites sets the player's volume, and the service worker finds the open
+Amazon Music tabs to send the shortcut to, so the shortcut works from any
+Chrome window.
 
 ## Data usage
 

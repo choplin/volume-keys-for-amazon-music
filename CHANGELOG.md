@@ -7,5 +7,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Volume up (`=`), volume down (`-`), and mute toggle (`m`) shortcuts for the
-  Amazon Music web player, with an on-screen volume overlay.
+- Volume up, volume down, and mute keyboard shortcuts for the Amazon Music web
+  player, changeable at `chrome://extensions/shortcuts`, with an on-screen
+  volume overlay.

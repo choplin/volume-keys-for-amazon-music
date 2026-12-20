@@ -2,13 +2,20 @@
   "manifest_version": 3,
   "name": "Volume Keys for Amazon Music",
   "version": "0.1.0",
-  "description": "Control Amazon Music web player volume with the keyboard: = (up), - (down), m (mute).",
+  "description": "Control the Amazon Music web player volume with keyboard shortcuts you can change in Chrome.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "https://music.amazon.co.jp/*",
+    "https://music.amazon.com/*"
+  ],
   "content_scripts": [
     {
       "matches": [
@@ -16,7 +23,21 @@
         "https://music.amazon.com/*"
       ],
       "js": ["content.js"],
-      "run_at": "document_start"
+      "run_at": "document_idle"
     }
-  ]
+  ],
+  "commands": {
+    "volume-up": {
+      "suggested_key": { "default": "Alt+Shift+Up" },
+      "description": "Volume up"
+    },
+    "volume-down": {
+      "suggested_key": { "default": "Alt+Shift+Down" },
+      "description": "Volume down"
+    },
+    "toggle-mute": {
+      "suggested_key": { "default": "Alt+Shift+M" },
+      "description": "Mute / unmute"
+    }
+  }
 }

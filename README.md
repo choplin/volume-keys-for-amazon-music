@@ -1,34 +1,39 @@
 # Volume Keys for Amazon Music
 
-A Chrome extension that adds volume keyboard shortcuts to the Amazon Music web
-player (`music.amazon.co.jp`, `music.amazon.com`), including when it is
-installed as an app (PWA) from Chrome.
+A Chrome extension that adds keyboard shortcuts for the volume of the Amazon
+Music web player (`music.amazon.co.jp`, `music.amazon.com`), including when it
+is installed as an app (PWA) from Chrome.
 
-| Key | Action |
+| Default shortcut | Action |
 | --- | --- |
-| `=` | Volume up (5%) |
-| `-` | Volume down (5%) |
-| `m` | Toggle mute |
+| Option+Shift+Up (Alt+Shift+Up) | Volume up (5%) |
+| Option+Shift+Down (Alt+Shift+Down) | Volume down (5%) |
+| Option+Shift+M (Alt+Shift+M) | Mute / unmute |
 
-The keys are the same as YouTube Music's, so tools that send keystrokes to a
-window (for example [sendkeys](https://github.com/socsieng/sendkeys) from a
-Stream Deck button) can control both players the same way:
+Change the shortcuts at `chrome://extensions/shortcuts`. They work in any
+Chrome window, not only the Amazon Music one. To use them while Chrome is in the
+background, set their scope to **Global** there.
 
-```sh
-sendkeys send -a "Amazon Prime Music" --targeted --no-activate --initial-delay 0 -c "<c:=>"
-```
-
-Use the app name that macOS shows for your Amazon Music window.
-
-Shortcuts are ignored while a text field is focused or when Command, Control,
-or Option is held. A short overlay shows the new volume.
+A short overlay on the Amazon Music page shows the new volume.
 
 ## How it works
 
 The extension moves the player's own volume slider, so the Amazon Music UI
-always shows the current volume. Mute sets the slider to 0 and the next `m`
+always shows the current volume. Mute sets the slider to 0 and unmuting
 restores the previous volume. If the slider is not on the page, it falls back
 to setting the volume of the page's `<audio>`/`<video>` element directly.
+
+## Use with a Stream Deck or other macro tools
+
+Send the shortcut to Chrome, for example with
+[sendkeys](https://github.com/socsieng/sendkeys):
+
+```sh
+sendkeys send -a "Amazon Prime Music" --targeted --no-activate --initial-delay 0 -c "<c:up:option,shift>"
+```
+
+Use the app name that macOS shows for your Amazon Music window. With a Global
+shortcut, a plain hotkey action is enough.
 
 ## Install
 
@@ -37,6 +42,8 @@ to setting the volume of the page's `<audio>`/`<video>` element directly.
   unzip it, open `chrome://extensions`, turn on Developer mode, and choose
   **Load unpacked**.
 - From source: load the `extension/` directory the same way.
+
+After installing or updating, reload any open Amazon Music pages.
 
 ## Release
 
